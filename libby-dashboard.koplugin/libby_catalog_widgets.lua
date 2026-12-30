@@ -1,5 +1,6 @@
 local BD = require("ui/bidi")
 local Blitbuffer = require("ffi/blitbuffer")
+local Style = require("libby_style")
 local Font = require("ui/font")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
@@ -68,7 +69,7 @@ function LibbyListItem:init()
         })
     end
     table.insert(content, LineWidget:new{
-        background = Blitbuffer.COLOR_LIGHT_GRAY,
+        background = Style.color("gray"),
         dimen = Geom:new{ w = self.dimen.w, h = separator_h },
     })
 

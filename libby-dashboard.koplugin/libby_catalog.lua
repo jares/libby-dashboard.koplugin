@@ -1,4 +1,5 @@
 local Blitbuffer = require("ffi/blitbuffer")
+local Style = require("libby_style")
 local DiagnosticLog = require("diagnostic_log")
 local Button = require("ui/widget/button")
 local BottomContainer = require("ui/widget/container/bottomcontainer")
@@ -36,8 +37,8 @@ local LibbyCatalog = InputContainer:extend{
 }
 
 local function tappableFrame(text, width, height, selected, callback, font_size)
-    local fg = selected and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK
-    local bg = selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE
+    local fg = selected and Style.color("surface") or Style.color("text_primary")
+    local bg = selected and Style.color("text_primary") or Style.color("surface")
     local label = TextWidget:new{
         text = text,
         face = Font:getFace("cfont", font_size or 13),
@@ -53,7 +54,7 @@ local function tappableFrame(text, width, height, selected, callback, font_size)
         padding_left = Screen:scaleBySize(8),
         padding_right = Screen:scaleBySize(8),
         bordersize = Size.border.thin,
-        color = Blitbuffer.COLOR_BLACK,
+        color = Style.color("text_primary"),
         background = bg,
         radius = 0,
         CenterContainer:new{ dimen = Geom:new{ w = width, h = height }, label },
@@ -68,8 +69,8 @@ local function tappableFrame(text, width, height, selected, callback, font_size)
 end
 
 local function actionButton(text, width, height, available, callback)
-    local bg = available and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_LIGHT_GRAY
-    local fg = available and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_DARK_GRAY
+    local bg = available and Style.accent() or Style.color("gray")
+    local fg = available and Style.accentFg() or Style.color("text_dim")
     local label = TextWidget:new{
         text = text,
         face = Font:getFace("cfont", 15),
@@ -146,7 +147,7 @@ local function hamburgerTap(width, height, callback)
     function BarsWidget:paintTo(bb, x, y)
         local top = y + math.floor((art_size - span) / 2)
         for i = 0, 2 do
-            bb:paintRect(x, top + i * (bar_t + gap), art_size, bar_t, Blitbuffer.COLOR_BLACK)
+            bb:paintRect(x, top + i * (bar_t + gap), art_size, bar_t, Style.color("text_primary"))
         end
     end
     local item = InputContainer:new{
@@ -192,7 +193,7 @@ local function outlinedLabel(text, width, height)
         text = text,
         face = Font:getFace("cfont", 15),
         bold = true,
-        fgcolor = Blitbuffer.COLOR_DARK_GRAY,
+        fgcolor = Style.color("text_primary"),
         max_width = math.max(1, width - 2 * Screen:scaleBySize(10)),
     }
     return FrameContainer:new{
@@ -201,7 +202,7 @@ local function outlinedLabel(text, width, height)
         margin = 0,
         padding = 0,
         bordersize = Size.border.thin,
-        background = Blitbuffer.COLOR_WHITE,
+        background = Style.color("surface"),
         radius = Size.radius.button,
         CenterContainer:new{ dimen = Geom:new{ w = width, h = height }, label },
     }
@@ -248,7 +249,7 @@ local function fakeCover(loan, width, height)
         margin = 0,
         padding = Size.padding.small,
         bordersize = Size.border.thin,
-        background = Blitbuffer.COLOR_WHITE,
+        background = Style.color("surface"),
         CenterContainer:new{
             dimen = Geom:new{ w = text_w, h = math.max(1, height - 2 * Size.padding.small) },
             content,
@@ -271,7 +272,7 @@ local function coverWidget(loan, width, height, path, selected)
                 margin = 0,
                 padding = 0,
                 bordersize = border,
-                background = Blitbuffer.COLOR_WHITE,
+                background = Style.color("surface"),
                 ImageWidget:new{
                     image = scaled,
                     image_disposable = true,
@@ -523,7 +524,7 @@ function LibbyCatalog:heroWidget(width, height)
 
     return FrameContainer:new{
         width = width, height = height, margin = 0, padding = pad,
-        bordersize = Size.border.thin, background = Blitbuffer.COLOR_WHITE,
+        bordersize = Size.border.thin, background = Style.color("surface"),
         HorizontalGroup:new{
             align = "center",
             HorizontalSpan:new{ width = text_inset },
@@ -580,7 +581,7 @@ function LibbyCatalog:tabsWidget(width, height)
     local tabs_h = math.max(1, height - label_h)
     local label = FrameContainer:new{
         width = width, height = label_h, margin = 0, padding = 0,
-        bordersize = Size.border.thin, background = Blitbuffer.COLOR_WHITE, radius = 0,
+        bordersize = Size.border.thin, background = Style.color("surface"), radius = 0,
         CenterContainer:new{
             dimen = Geom:new{ w = width, h = label_h },
             TextWidget:new{ text = _("Libraries"), face = Font:getFace("cfont", 17), bold = true },
@@ -735,7 +736,7 @@ function LibbyCatalog:updateItems()
         margin = 0,
         padding = 0,
         bordersize = 0,
-        background = Blitbuffer.COLOR_WHITE,
+        background = Style.color("surface"),
         content,
     }
     local overlap = OverlapGroup:new{
@@ -751,7 +752,7 @@ function LibbyCatalog:updateItems()
             margin = 0,
             padding = 0,
             bordersize = 0,
-            background = Blitbuffer.COLOR_WHITE,
+            background = Style.color("surface"),
             self:paginationWidget(self.width, footer_height),
         },
     }

@@ -1737,9 +1737,30 @@ function LibbyDashboard:addToMainMenu(menu_items)
         table.insert(settings_items, { text = _("Book Storage"), callback = function() self:showBookStorageSettings() end })
     end
     table.insert(settings_items, { text = _("Credits"), callback = function() self:showCredits() end })
+    -- Libby Dashboard sits in the Search tab beside Z-library and KOLibby: it is listed after
+    -- KOLibby (or opds when KOLibby is absent) in KOReader's shared menu order, and taken out of Tools.
+    for _, ctx in ipairs({ "filemanager", "reader" }) do
+        local ok, order = pcall(require, "ui/elements/" .. ctx .. "_menu_order")
+        if ok and type(order) == "table" then
+            for _, name in ipairs({ "tools", "search" }) do
+                local list = order[name]
+                if list then
+                    for i = #list, 1, -1 do if list[i] == "libby" then table.remove(list, i) end end
+                end
+            end
+            local search = order.search
+            if search then
+                local at = #search + 1
+                for i, id in ipairs(search) do
+                    if id == "kolibby" or id == "opds" then at = i + 1 end
+                end
+                table.insert(search, at, "libby")
+            end
+        end
+    end
     menu_items.libby = {
         text = _("Libby Dashboard"),
-        sorting_hint = "tools",
+        sorting_hint = "search",
         callback = function() self:showBrowser() end,
         legacy_sub_item_table = {
             {
